@@ -131,7 +131,7 @@ function view(){var h="";
     :"<label>Exercise</label><input data-k=\"lift\" list=\"el\" value=\""+esc(U.lift||"Squat")+"\"><datalist id=\"el\">"+EX.map(function(a){return"<option value=\""+a+"\">"}).join("")+"</datalist>"+'<div class="g2"><div>'+inp("load","Load (kg)","number",'inputmode="decimal"')+"</div><div>"+inp("reps","Reps","number",'inputmode="numeric"')+"</div><div>"+inp("rpe","RPE 1-10","number",'inputmode="decimal"')+"</div><div>"+inp("bw","Bodyweight (kg)","number",'inputmode="decimal"')+"</div></div>")+
     '<button class="btn" data-a="savelog">'+(c?"Save cardio":"Save set")+'</button><button class="btn alt" data-a="markonly">Mark session done (no sets)</button><button class="btn alt" data-a="undo">Undo last entry</button>'+(U.msg?'<div class="msg">'+esc(U.msg)+"</div>":"")+'<h2 style="margin-top:16px">Recent</h2><div class="card">'+(recent()||'<p class="sub">Nothing logged yet.</p>')+"</div>"}
   if(U.tab==="checkin"){var C=D.checkins[U.cd||today()]||{};
-    h='<h1>Daily check-in</h1><p class="sub">A reflection aid, not an assessment. Skip any day you like.</p><div class="card"><h2>Morning</h2>'+inp("sh","Sleep (hours)","number",'inputmode="decimal"')+"<label>Sleep quality (1-10)</label>"+chips("sq",[1,2,3,4,5,6,7,8,9,10].map(function(n){return[n,n]}),U.sq||"")+"<label>Overall readiness (1-5)</label>"+chips("rd",[1,2,3,4,5].map(function(n){return[n,n]}),U.rd)+"<label>This morning, are you feeling...</label>"+chips("f",FEEL,Object.keys(U.f).filter(function(k){return U.f[k]}),true)+'<button class="btn" data-a="savemorning">Save morning check-in</button>'+(U.light?'<div class="msg">'+esc(U.light)+"</div>":"")+'</div><div class="card"><h2>End of day</h2><p class="sub">How did the whole day feel?</p>'+chips("col",[["Green","Green"],["Orange","Orange"],["Red","Red"]],U.col)+"<label>What did you do today?</label>"+chips("acts",ACTS,U.acts,true)+inp("moment","A small moment of interest, ease or satisfaction (optional)","text",'maxlength="140"')+'<button class="btn" data-a="saveevening">Save evening check-in</button>'+(U.eMsg?'<div class="msg">'+esc(U.eMsg)+"</div>":"")+'</div><p class="small">Your check-ins stay on this phone. If you are struggling, please reach out to someone you trust or a professional.</p>'}
+    h='<h1>Daily check-in</h1><p class="sub">A reflection aid, not an assessment. Skip any day you like.</p><div class="card"><h2>Morning</h2>'+inp("sh","Sleep (hours)","number",'inputmode="decimal"')+"<label>Sleep quality (1-10)</label>"+chips("sq",[1,2,3,4,5,6,7,8,9,10].map(function(n){return[n,n]}),U.sq||"")+"<label>Overall readiness (1-5)</label>"+chips("rd",[1,2,3,4,5].map(function(n){return[n,n]}),U.rd)+"<label>This morning, are you feeling...</label>"+chips("f",FEEL,Object.keys(U.f).filter(function(k){return U.f[k]}),true)+'<button class="btn" data-a="savemorning">Save morning check-in</button>'+(U.light?'<div class="msg">'+esc(U.light)+"</div>":"")+'</div><div class="card"><h2>End of day</h2><p class="sub">How did the whole day feel?</p>'+chips("col",[["Green","Green"],["Orange","Orange"],["Red","Red"]],U.col)+"<label>What did you do today?</label>"+chips("acts",ACTS,U.acts,true)+inp("moment","A small moment of interest, ease or satisfaction (optional)","text",'maxlength="140"')+'<button class="btn" data-a="saveevening">Save evening check-in</button>'+(U.eMsg?'<div class="msg">'+esc(U.eMsg)+"</div>":"")+(U.pNote?'<div class="msg">'+esc(U.pNote)+"</div>":"")+'</div><p class="small">Your check-ins stay on this phone. If you are struggling, please reach out to someone you trust or a professional.</p>'}
   if(U.tab==="progress"){h=progressHTML()}
   if(U.tab==="more"){h='<h1>Backup</h1><p class="sub">Your data lives in this phone’s browser. Copy a backup now and then, in case the browser clears its storage.</p><div class="card"><h2>Copy backup</h2><textarea id="bk" readonly>'+esc(JSON.stringify(D))+'</textarea><button class="btn" data-a="copy">Copy backup</button></div><div class="card"><h2>Restore</h2><textarea id="rs" placeholder="Paste a backup here"></textarea><button class="btn alt" data-a="restore">Restore from pasted backup</button>'+(U.msg?'<div class="msg">'+esc(U.msg)+"</div>":"")+'</div>'+reviewCard()+importCard()+'<p class="small">Mindful Fit is a personal reflection and training aid. It is not medical advice or treatment.</p>'}
   document.getElementById("app").innerHTML=h;
@@ -169,7 +169,7 @@ function saveLog(markOnly){var d=dateOk();if(!d)return;
   D.bw=String(bw);D.sets.push({d:d,lift:lift,load:ld,reps:rp,rpe:pe,bw:bw,r:EX.indexOf(lift)>-1?reg(lift):(U.type==="Lower"?"Lower":"Upper")});addSession(d,U.type);save();U.msg=lift+" saved. Session: "+LABEL[U.type]+".";U.load=U.reps=U.rpe=""}
 function saveMorning(){var sh=num(U.sh,0,16);if(sh===null||!U.sq){U.light="Please enter sleep hours and pick a sleep quality.";return}
   var c={sh:sh,sq:U.sq,rd:U.rd,f:Object.assign({},U.f),fv:1},old=D.checkins[today()]||{};D.checkins[today()]=Object.assign(old,c);save();U.light="Saved.\n"+light(c).text}
-function saveEvening(){var o=D.checkins[today()]||{};o.col=U.col;o.acts=U.acts.slice();o.moment=(U.moment||"").trim().slice(0,140);D.checkins[today()]=o;save();U.eMsg="Saved: today felt "+U.col+". Thank you for checking in."}
+function saveEvening(){var o=D.checkins[today()]||{};o.col=U.col;o.acts=U.acts.slice();o.moment=(U.moment||"").trim().slice(0,140);D.checkins[today()]=o;save();U.eMsg="Saved: today felt "+U.col+". Thank you for checking in.";try{U.pNote=progressNote(today())||""}catch(x){U.pNote=""}}
 
 function parseCSV(t){var rows=[],r=[],f="",q=0,i,c;t=t.replace(/^\uFEFF/,"");for(i=0;i<t.length;i++){c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=0}else f+=c}else if(c==='"')q=1;else if(c===","){r.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;r.push(f);f="";if(r.length>1||r[0]!=="")rows.push(r);r=[]}else f+=c}if(f!==""||r.length){r.push(f);rows.push(r)}return rows}
 function csvObjs(t){var R=parseCSV(t);if(R.length<2)return[];var h=R[0].map(function(x){return x.trim()});return R.slice(1).map(function(r){var o={};h.forEach(function(k,i){o[k]=(r[i]||"").trim()});return o})}
@@ -241,6 +241,34 @@ function dayKinds(){var cnt={},k={},g={},cm={},ss={};
   D.cardio.forEach(function(c){cm[c.d]=(cm[c.d]||0)+c.min});Object.keys(cm).forEach(function(d){if(!k[d]&&cm[d]>=20)k[d]=["Cardio"]});
   D.sessions.forEach(function(s){(ss[s.d]=ss[s.d]||[]).indexOf(s.t)<0&&ss[s.d].push(s.t)});
   Object.keys(ss).forEach(function(d){var v=ss[d].slice();if(v.length===1&&v[0]==="Cardio"&&(g[d]==="Upper"||g[d]==="Lower"||g[d]==="Full"))v.push(g[d]);k[d]=v});return k}
+/* Progress note after the evening check-in (same rules as the laptop) */
+var PG={recent:6,minUsual:3,minSets:4,days:84,vol:.1,wt:.05},MAINL={Upper:"Bench",Lower:"Squat"},RLAB={Upper:"Upper Body",Lower:"Lower Body"};
+function regOf(l){return LOWER.indexOf(l)>-1?"Lower":UPX.indexOf(l)>-1?"Upper":null}
+function sessStats(d,rg){var rows=D.sets.filter(function(s){return s.d===d&&regOf(s.lift)===rg});if(!rows.length)return null;var v=0,top=null;rows.forEach(function(s){v+=s.load*s.reps;if(s.lift===MAINL[rg]&&(top===null||s.load>top))top=s.load});return{sets:rows.length,volume:v,top:top}}
+function medianOf(a){var b=a.slice().sort(function(x,y){return x-y}),n=b.length;return n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2}
+function cmpState(v,u,band){if(u<=0)return null;var r=v/u;return r>1+band?"above":r<1-band?"below":"usual"}
+function progSentence(label,vs,ws,lift,ctx){var rd=ctx.readiness,sl=ctx.sleep,tough=(isn(rd)&&rd<=3)||(isn(sl)&&sl<6),
+  st=[vs,ws].filter(function(x){return x}),t;
+  if(!st.length)return"Your "+label+" session is logged. Nice work showing up.";
+  var wp=ws?" and "+lift+" top-set weight":"";
+  function all(w){return st.every(function(x){return x===w})}
+  if(all("above")){t="Your "+label+" session went above your usual volume"+wp+". Good job! Give your body some recovery: food, water and a good night's sleep.";if(tough)t+=" Especially after a lower-energy start, listen to your body.";return t}
+  if(all("below")){t="Your "+label+" session was below your usual volume"+wp+". That's perfectly fine. Do prioritise your well-being!";if(tough)t+=" With how the day started, a lighter session was a sensible call.";return t}
+  if(all("usual"))return"Your "+label+" session was right around your usual. Steady and consistent.";
+  var vt={above:"more volume than usual",below:"less volume than usual",usual:"about your usual volume"}[vs],
+  wt={above:"a heavier "+lift+" top set than usual",below:"a lighter "+lift+" top set than usual",usual:"your usual "+lift+" top set"}[ws];
+  return"Your "+label+" session had "+vt+" and "+wt+". Different days have different shapes, and that is fine."}
+function progressNote(day){var K=dayKinds(),c=D.checkins[day]||{},ctx={readiness:isn(c.rd)?c.rd:null,sleep:isn(c.sh)?c.sh:null},notes=[],mine=K[day]||[];
+  ["Upper","Lower"].forEach(function(rg){if(mine.indexOf(rg)<0)return;var now=sessStats(day,rg);if(!now)return;
+    var earlier=Object.keys(K).filter(function(d){return d<day&&diff(day,d)<=PG.days&&K[d].indexOf(rg)>-1}).sort().reverse(),usual=[];
+    for(var i=0;i<earlier.length;i++){var s=sessStats(earlier[i],rg);if(s&&s.sets>=PG.minSets)usual.push(s);if(usual.length===PG.recent)break}
+    var label=RLAB[rg];
+    if(usual.length<PG.minUsual){notes.push("Your "+label+" session is logged. I am still learning your usual (I need "+PG.minUsual+" sessions and have "+usual.length+"). Nice work showing up.");return}
+    var vs=cmpState(now.volume,medianOf(usual.map(function(x){return x.volume})),PG.vol),
+    tops=usual.map(function(x){return x.top}).filter(function(x){return x!==null}),
+    ws=(now.top!==null&&tops.length>=PG.minUsual)?cmpState(now.top,medianOf(tops),PG.wt):null;
+    notes.push(progSentence(label,vs,ws,MAINL[rg],ctx))});
+  return notes.length?notes.join("\n\n"):null}
 function reviewText(w,t){t=t||today();var st=addDays(t,-(w*7-1)),rows=Object.keys(D.checkins).sort().filter(function(k){return k>=st&&k<=t}).map(function(k){return{d:k,c:D.checkins[k]}}),
   mo=rows.filter(function(r){return isn(r.c.sh)}),co=rows.filter(function(r){return COLS.indexOf(r.c.col)>-1});
   function mean(a){var v=a.filter(isn);return v.length?v.reduce(function(x,y){return x+y},0)/v.length:null}
