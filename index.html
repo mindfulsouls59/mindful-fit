@@ -3,35 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1f8a70">
+<meta name="theme-color" content="#2f5d8a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Mindful Fit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{box-sizing:border-box;--bg:#f4f7f8;--card:#fff;--text:#1d2830;--mut:#5d6b76;--line:#dbe3e8;--acc:#1f8a70;--accbg:#e3f4ef;--warn:#c0392b;
+:root{box-sizing:border-box;--bg:#f6f3ec;--card:#fff;--text:#1e2a2d;--mut:#55625f;--line:#e3ded2;--acc:#2f5d8a;--accbg:#dce7f2;--warn:#c0392b;
 padding-top:env(safe-area-inset-top,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10181d;--card:#19242b;--text:#e8eef2;--mut:#9aa9b4;--line:#2b3943;--acc:#3ddc97;--accbg:#173a30;--warn:#ff7b6b}}
-:root[data-theme="dark"]{--bg:#10181d;--card:#19242b;--text:#e8eef2;--mut:#9aa9b4;--line:#2b3943;--acc:#3ddc97;--accbg:#173a30;--warn:#ff7b6b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10181d;--card:#19242b;--text:#e8eef2;--mut:#9aa9b4;--line:#2b3943;--acc:#8fb8e8;--accbg:#1c2f45;--warn:#ff7b6b}}
+:root[data-theme="dark"]{--bg:#10181d;--card:#19242b;--text:#e8eef2;--mut:#9aa9b4;--line:#2b3943;--acc:#8fb8e8;--accbg:#1c2f45;--warn:#ff7b6b}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:520px;margin:0 auto;padding:14px 14px 96px}
-h1{font-size:22px;margin:4px 0 2px}h2{font-size:17px;margin:0 0 6px}
+h1{font:700 28px/1.15 Fraunces,Georgia,serif;margin:6px 0 4px}h2{font-size:17px;margin:0 0 6px}
 .sub{color:var(--mut);font-size:13px;margin:0 0 10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 12px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .chip{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:99px;padding:8px 13px;font:inherit;font-size:14px;cursor:pointer}
 .chip.on{background:var(--accbg);color:var(--acc);border-color:var(--acc);font-weight:600}
 label{display:block;font-size:12px;color:var(--mut);margin:8px 0 2px}
-input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font:inherit}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.btn{width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.btn{width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:inherit;font-weight:600;cursor:pointer}
 .btn.alt{background:transparent;color:var(--text);border:1px solid var(--line)}
-:root[data-theme="dark"] .btn,@media (prefers-color-scheme:dark){}
+:root[data-theme="dark"] .btn{color:#10181d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#10181d}}
 .row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.row:first-child{border-top:0}
 .row span:last-child{color:var(--mut);text-align:right}
-.msg{background:var(--accbg);color:var(--text);border-radius:10px;padding:10px;margin-top:10px;font-size:14px;white-space:pre-line}
+.msg{background:var(--accbg);color:var(--text);border-radius:14px;padding:10px;margin-top:10px;font-size:14px;white-space:pre-line}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav button{flex:1;border:0;background:transparent;color:var(--mut);padding:11px 0 9px;font:inherit;font-size:12px;cursor:pointer}
