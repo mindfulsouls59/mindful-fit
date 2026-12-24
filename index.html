@@ -19,12 +19,12 @@ padding-top:env(safe-area-inset-top,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:520px;margin:0 auto;padding:14px 14px 96px}
+main{max-width:520px;margin:0 auto;padding:14px 14px 112px}
 h1{font:700 28px/1.15 Fraunces,Georgia,serif;margin:6px 0 4px}h2{font-size:17px;margin:0 0 6px}
 .sub{color:var(--mut);font-size:13px;margin:0 0 10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 12px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.chip{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:99px;padding:8px 13px;font:inherit;font-size:14px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.chip{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:99px;min-height:44px;min-width:44px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:14px;cursor:pointer}
 .chip.on{background:var(--accbg);color:var(--acc);border-color:var(--acc);font-weight:600}
 label{display:block;font-size:12px;color:var(--mut);margin:8px 0 2px}
 input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font:inherit}
@@ -37,9 +37,9 @@ input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:
 .row span:last-child{color:var(--mut);text-align:right}
 .msg{background:var(--accbg);color:var(--text);border-radius:14px;padding:10px;margin-top:10px;font-size:14px;white-space:pre-line}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav button{flex:1;border:0;background:transparent;color:var(--mut);padding:11px 0 9px;font:inherit;font-size:12px;cursor:pointer}
-nav button.on{color:var(--acc);font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;background:var(--card);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;min-height:56px;border:0;border-radius:16px;background:transparent;color:var(--mut);padding:6px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:12px;cursor:pointer}
+nav button.on{background:var(--accbg);color:var(--acc);font-weight:700}
 textarea{width:100%;min-height:120px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:12px monospace}
 .small{font-size:12px;color:var(--mut)}
 </style>
@@ -49,6 +49,8 @@ textarea{width:100%;min-height:120px;padding:10px;border:1px solid var(--line);b
 <nav id="nav"></nav>
 <script>
 var TABS=[["today","Today"],["log","Log"],["checkin","Check-in"],["progress","Progress"],["more","More"]];
+function ic(p){return'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+"</svg>"}
+var ICON={today:ic('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),log:ic('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'),checkin:ic('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>'),progress:ic('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),more:ic('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>')};
 function blankD(){return{sets:[],cardio:[],sessions:[],checkins:{},bw:"50",settings:{progressNote:true}}}
 function freshU(){return{tab:"today",rd:3,type:"Upper",f:{},acts:[],col:"Green",msg:""}}
 var D=blankD(),U=freshU(),PROF=loadProfiles();
@@ -152,7 +154,7 @@ function view(){var h="";
   if(U.tab==="progress"){h=progressHTML()}
   if(U.tab==="more"){h='<h1>More</h1>'+profileCard()+settingsCard()+'<p class="small">Backup and restore cover the profile you are using now ('+esc(PROF.cur)+'). Your data lives in this phone’s browser. Copy a backup now and then, in case the browser clears its storage.</p><div class="card"><h2>Copy backup</h2><textarea id="bk" readonly>'+esc(JSON.stringify(D))+'</textarea><button class="btn" data-a="copy">Copy backup</button></div><div class="card"><h2>Restore</h2><textarea id="rs" placeholder="Paste a backup here"></textarea><button class="btn alt" data-a="restore">Restore from pasted backup</button>'+(U.msg?'<div class="msg">'+esc(U.msg)+"</div>":"")+'</div>'+reviewCard()+importCard()+'<p class="small">Mindful Fit is a personal reflection and training aid. It is not medical advice or treatment.</p>'}
   if(PROF.cur!=="Default")h='<div class="small">Profile: '+esc(PROF.cur)+"</div>"+h;document.getElementById("app").innerHTML=h;
-  document.getElementById("nav").innerHTML=TABS.map(function(t){return'<button class="'+(U.tab===t[0]?"on":"")+'" data-a="tab" data-v="'+t[0]+'">'+t[1]+"</button>"}).join("")}
+  document.getElementById("nav").innerHTML=TABS.map(function(t){return'<button class="'+(U.tab===t[0]?"on":"")+'" data-a="tab" data-v="'+t[0]+'"'+(U.tab===t[0]?' aria-current="page"':"")+'>'+ICON[t[0]]+"<span>"+t[1]+"</span></button>"}).join("")}
 document.addEventListener("input",function(e){var k=e.target.getAttribute&&e.target.getAttribute("data-k");if(k)U[k]=e.target.value});
 document.addEventListener("change",function(e){if(e.target.getAttribute&&e.target.getAttribute("data-k")==="gx"){U.gx=e.target.value;view()}});
 document.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b)return;var a=b.getAttribute("data-a"),v=b.getAttribute("data-v");U.msg="";U.pm="";
