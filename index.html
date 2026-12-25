@@ -50,6 +50,9 @@ textarea{width:100%;min-height:120px;padding:10px;border:1px solid var(--line);b
 :root{--gbg:#dceae6;--gbd:#b7d3ca;--obg:#f7e7cf;--obd:#e3c79b;--rbg:#f3d9d6;--rbd:#e2b4ae}
 :root[data-theme="dark"]{--gbg:#1c3a30;--gbd:#2c5646;--obg:#3d3120;--obd:#5a4a2f;--rbg:#402625;--rbd:#5e3836}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--gbg:#1c3a30;--gbd:#2c5646;--obg:#3d3120;--obd:#5a4a2f;--rbg:#402625;--rbd:#5e3836}}
+.stats{display:flex;gap:10px;margin:8px 0 4px}.stat{flex:1;background:var(--bg);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.big{font:700 26px Fraunces,Georgia,serif}.lvl{font-size:13px;font-weight:600;color:var(--acc);margin-top:2px}
+details summary{min-height:44px;display:flex;align-items:center;color:var(--acc);font-weight:600;cursor:pointer}
 .eyebrow{font-size:12px;font-weight:600;letter-spacing:.14em;color:var(--acc);margin-top:6px}
 .ends{display:flex;justify-content:space-between;max-width:252px;font-size:12px;color:var(--mut);margin-top:2px}
 .streak{display:flex;align-items:center;gap:16px}.sttl{font-size:17px;font-weight:600}
@@ -217,14 +220,14 @@ function importText(t){var R=csvObjs(t);if(!R.length)return"empty or unreadable 
   if(h.indexOf("checkin_date")>-1){n=0;R.forEach(function(o){if(!okd(o,"checkin_date"))return;var c=D.checkins[o.checkin_date]||{},f={};FEEL.forEach(function(x){if(o[x[0]]!=="")f[x[0]]=o[x[0]]==="1"});if(nb(o.sleep_hours)!=="")c.sh=nb(o.sleep_hours);if(nb(o.sleep_quality)!=="")c.sq=nb(o.sleep_quality);if(nb(o.overall_readiness)!=="")c.rd=nb(o.overall_readiness);if(Object.keys(f).length)c.f=f;if(o.day_colour)c.col=o.day_colour;if(o.activities)c.acts=o.activities.split(";");if(o.moment)c.moment=o.moment;D.checkins[o.checkin_date]=c;n++});return"check-ins ("+n+" days)"}
   return"not a Mindful Fit file"}
 function wkBest(l){var m={};D.sets.forEach(function(s){if(s.lift!==l||s.rpe===""||s.reps<1||s.reps>10)return;var w=monday(s.d),v=e1(s.load,s.reps,s.rpe);if(!(w in m)||v>m[w])m[w]=v});return m}
-function progressHTML(){var h='<h1>Progress</h1><p class="sub">Squat and Bench, estimated 1RM by week</p>',A=wkBest("Squat"),B=wkBest("Bench"),ks=Object.keys(A).concat(Object.keys(B)).sort();
+function progressHTML(){var h='<div class="eyebrow">PROGRESS</div><h1>Your strength</h1><p class="sub">Squat and Bench, estimated 1RM by week</p>',A=wkBest("Squat"),B=wkBest("Bench"),ks=Object.keys(A).concat(Object.keys(B)).sort();
   if(!ks.length)return h+'<div class="card">Charts appear once you have logged sets with an RPE. You can also import your laptop files in the More tab.</div>'+milestoneCard();
   var w0=ks[0],w1=ks[ks.length-1],sp=Math.max(1,diff(w1,w0));
   function chart(M,col,name){var k=Object.keys(M).sort();if(!k.length)return"";var vs=k.map(function(w){return M[w]}),lo=Math.floor(Math.min.apply(null,vs)/5)*5-5,hi=Math.ceil(Math.max.apply(null,vs)/5)*5+5;
     function X(w){return 38+diff(w,w0)/sp*266}function Y(v){return 150-(v-lo)/(hi-lo)*128}
-    var g="";[lo,(lo+hi)/2,hi].forEach(function(v){g+='<line x1="38" x2="304" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="34" y="'+(Y(v)+3)+'" text-anchor="end" font-size="9" fill="var(--mut)">'+Math.round(v)+'</text>'});
-    g+='<text x="38" y="170" font-size="9" fill="var(--mut)">'+w0.slice(5)+'</text><text x="304" y="170" text-anchor="end" font-size="9" fill="var(--mut)">'+w1.slice(5)+'</text>';
-    g+='<polyline fill="none" stroke="'+col+'" stroke-width="2" points="'+k.map(function(w){return X(w).toFixed(1)+","+Y(M[w]).toFixed(1)}).join(" ")+'"/>'+k.map(function(w){return'<circle cx="'+X(w).toFixed(1)+'" cy="'+Y(M[w]).toFixed(1)+'" r="2.6" fill="'+col+'"/>'}).join("");
+    var g="";[lo,(lo+hi)/2,hi].forEach(function(v){g+='<line x1="38" x2="304" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="34" y="'+(Y(v)+3)+'" text-anchor="end" font-size="11" fill="var(--mut)">'+Math.round(v)+'</text>'});
+    g+='<text x="38" y="170" font-size="11" fill="var(--mut)">'+w0.slice(5)+'</text><text x="304" y="170" text-anchor="end" font-size="11" fill="var(--mut)">'+w1.slice(5)+'</text>';
+    g+='<polygon fill="'+col+'" fill-opacity=".12" points="'+k.map(function(w){return X(w).toFixed(1)+","+Y(M[w]).toFixed(1)}).join(" ")+" "+X(k[k.length-1]).toFixed(1)+",150 "+X(k[0]).toFixed(1)+',150"/><polyline fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linejoin="round" points="'+k.map(function(w){return X(w).toFixed(1)+","+Y(M[w]).toFixed(1)}).join(" ")+'"/>'+k.map(function(w){return'<circle cx="'+X(w).toFixed(1)+'" cy="'+Y(M[w]).toFixed(1)+'" r="2.6" fill="'+col+'"/>'}).join("");
     return'<div class="card"><h2>'+name+'</h2><div class="small">Best estimated 1RM each week (kg)</div><svg viewBox="0 0 320 178" width="100%" role="img" aria-label="Weekly estimated 1RM for '+name+'">'+g+'</svg></div>'}
   h+=chart(A,"var(--acc)","Squat")+chart(B,"#e08a2c","Bench")+levelsHTML()+milestoneCard()+profileCharts()+forecastCard()+gxHTML();
   var t=today(),mo=monday(t),L="";["Squat","Bench"].forEach(function(l){var M=l==="Squat"?A:B,k=Object.keys(M).sort(),e=best1rm(l);if(e!==null)L+=l+": best of the last 8 weeks ≈ "+Math.round(e)+" kg"+(k.length>1?" (first week logged ≈ "+Math.round(M[k[0]])+" kg)":"")+"\n"});
@@ -250,15 +253,17 @@ function levelsText(t){var L=["Best in the last 8 weeks. Levels: Strength Level,
   if(f.Squat&&f.Bench)L.push("Bench / Squat ratio: "+(f.Bench/f.Squat).toFixed(2));
   if(bw!==null&&Math.abs(bw-50)>=3)L.push("","Note: your bodyweight is "+bw+" kg but the level table is for 50 kg.");
   L.push("","Estimates credit sets that were not all-out, so they run higher than a tested max. Levels compare your estimate with that site's published numbers for a man of this bodyweight.");return L.join("\n")}
-function levelsHTML(){return'<div class="card"><h2>Strength levels</h2><div class="msg">'+esc(levelsText())+'</div></div>'}
+function levelsData(t){var out={};["Squat","Bench"].forEach(function(l){var r=recentSets(l,true,t);if(!r.length){out[l]=null;return}var b=r[0],bv=-1;r.forEach(function(s){var v=e1(s.load,s.reps,s.rpe);if(v>bv){bv=v;b=s}});out[l]={v:bv,bw:b.bw!==""?b.bw:null,lv:levelOf(l,bv)}});return out}
+function levelsHTML(){var d=levelsData(),tiles=["Squat","Bench"].map(function(l){var x=d[l];return'<div class="stat"><div class="small">'+l+"</div>"+(x?'<div class="big">'+x.v.toFixed(1)+' kg</div><div class="small">'+(x.bw!==null?(x.v/x.bw).toFixed(2)+"x bodyweight":"estimated 1RM")+'</div><div class="lvl">'+esc(x.lv.name)+"</div>":'<div class="small">Add a 1 to 10 rep set with an RPE.</div>')+"</div>"}).join("");
+  return'<div class="card"><h2>Strength levels</h2><div class="stats">'+tiles+'</div><details><summary>Details</summary><div class="msg">'+esc(levelsText())+"</div></details></div>"}
 function gxData(l){var m={};D.sets.forEach(function(s){if(s.lift!==l)return;var o=m[s.d]||(m[s.d]={d:s.d,top:0,vol:0,est:null});if(s.load>o.top)o.top=s.load;o.vol+=s.load*s.reps;if(s.rpe!==""&&s.reps>=1&&s.reps<=10){var v=e1(s.load,s.reps,s.rpe);if(o.est===null||v>o.est)o.est=v}});return Object.keys(m).sort().map(function(k){return m[k]})}
 function gxSvg(days,kind){var n=days.length,d0=days[0].d,sp=Math.max(1,diff(days[n-1].d,d0)),vals=[],lo,hi,g="",i;
   function X(d){return n===1?173:40+diff(d,d0)/sp*266}
   days.forEach(function(x){if(kind==="vol")vals.push(x.vol);else{vals.push(x.top);if(x.est!==null)vals.push(x.est)}});
   if(kind==="vol"){lo=0;hi=Math.ceil(Math.max.apply(null,vals)/100)*100||100}else{lo=Math.floor(Math.min.apply(null,vals)/5)*5-5;hi=Math.ceil(Math.max.apply(null,vals)/5)*5+5}
   function Y(v){return 140-(v-lo)/(hi-lo)*118}
-  [lo,(lo+hi)/2,hi].forEach(function(v){g+='<line x1="40" x2="306" y1="'+Y(v).toFixed(1)+'" y2="'+Y(v).toFixed(1)+'" stroke="var(--line)"/><text x="36" y="'+(Y(v)+3).toFixed(1)+'" text-anchor="end" font-size="9" fill="var(--mut)">'+Math.round(v)+'</text>'});
-  g+='<text x="40" y="156" font-size="9" fill="var(--mut)">'+d0.slice(5)+'</text>'+(n>1?'<text x="306" y="156" text-anchor="end" font-size="9" fill="var(--mut)">'+days[n-1].d.slice(5)+'</text>':"");
+  [lo,(lo+hi)/2,hi].forEach(function(v){g+='<line x1="40" x2="306" y1="'+Y(v).toFixed(1)+'" y2="'+Y(v).toFixed(1)+'" stroke="var(--line)"/><text x="36" y="'+(Y(v)+3).toFixed(1)+'" text-anchor="end" font-size="11" fill="var(--mut)">'+Math.round(v)+'</text>'});
+  g+='<text x="40" y="156" font-size="11" fill="var(--mut)">'+d0.slice(5)+'</text>'+(n>1?'<text x="306" y="156" text-anchor="end" font-size="11" fill="var(--mut)">'+days[n-1].d.slice(5)+'</text>':"");
   if(kind==="vol"){var bw=Math.max(3,Math.min(14,266/n*.6));days.forEach(function(x){g+='<rect x="'+(X(x.d)-bw/2).toFixed(1)+'" y="'+Y(x.vol).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(140-Y(x.vol)).toFixed(1)+'" fill="#8e44ad"/>'})}
   else{var P=days.map(function(x){return X(x.d).toFixed(1)+","+Y(x.top).toFixed(1)}).join(" "),Q=days.filter(function(x){return x.est!==null}).map(function(x){return X(x.d).toFixed(1)+","+Y(x.est).toFixed(1)});
     g+='<polyline fill="none" stroke="var(--acc)" stroke-width="2" points="'+P+'"/>'+days.map(function(x){return'<circle cx="'+X(x.d).toFixed(1)+'" cy="'+Y(x.top).toFixed(1)+'" r="2.8" fill="var(--acc)"/>'}).join("");
@@ -357,7 +362,12 @@ function milestoneText(){var K=dayKinds(),seen={},perDay={};
     if(nk)L.push("Next: "+com(nk)+" kg ("+com(pf(nk-tot,0))+" kg to go)")}
   if(D.cardio.length){var mi=0,km=0;D.cardio.forEach(function(c){mi+=c.min;km+=isn(c.km)?c.km:0});L.push("","Cardio: "+D.cardio.length+" activities, "+pf(mi/60,1)+" hours, "+pf(km,1)+" km logged")}
   L.push("","Counts only what you have logged here. Bodyweight-only moves and yoga are not included.");return L.join("\n")}
-function milestoneCard(){return'<div class="card"><h2>Milestones</h2><div class="msg">'+esc(milestoneText())+"</div></div>"}
+function msData(){var K=dayKinds(),seen={},tot=0;Object.keys(K).forEach(function(d){seen[d]=1});D.sets.forEach(function(s){seen[s.d]=1;tot+=s.load*s.reps});return{count:Object.keys(seen).length,tot:tot,nw:MSW.filter(function(t){return Object.keys(seen).length<t})[0],nk:MSK.filter(function(t){return tot<t})[0]}}
+function barRow(l,r,pc){return'<div class="wkrow"><span>'+l+"</span><span>"+r+'</span></div><div class="track"><div class="fill" style="width:'+pc+'%"></div></div>'}
+function milestoneCard(){var m=msData();if(m.count===0)return'<div class="card"><h2>Milestones</h2><div class="msg">'+esc(milestoneText())+"</div></div>";
+  var bars=barRow("Workout days",m.nw?m.count+" / "+m.nw:m.count+" (all milestones reached)",m.nw?Math.min(100,Math.round(m.count/m.nw*100)):100);
+  if(D.sets.length)bars+=barRow("Total lifted",com(pf(m.tot,0))+(m.nk?" / "+com(m.nk)+" kg":" kg"),m.nk?Math.min(100,Math.round(m.tot/m.nk*100)):100);
+  return'<div class="card"><h2>Milestones</h2>'+bars+'<details><summary>Details</summary><div class="msg">'+esc(milestoneText())+"</div></details></div>"}
 function bwFilled(){var a=D.sets.map(function(s,i){return{s:s,i:i}});a.sort(function(x,y){return x.s.d<y.s.d?-1:x.s.d>y.s.d?1:x.i-y.i});
   var v=a.map(function(o){return isn(o.s.bw)?o.s.bw:null}),i,last=null;for(i=0;i<v.length;i++){if(v[i]===null)v[i]=last;else last=v[i]}
   last=null;for(i=v.length-1;i>=0;i--){if(v[i]===null)v[i]=last;else last=v[i]}
@@ -371,8 +381,8 @@ function balSeries(){var rows=[];D.sets.forEach(function(s){if((s.lift==="Squat"
 function lineSvg(ser,label){var all=[];ser.forEach(function(S){S.pts.forEach(function(p){all.push(p)})});if(!all.length)return"";
   var ds=all.map(function(p){return p.d}).sort(),d0=ds[0],d1=ds[ds.length-1],sp=Math.max(1,diff(d1,d0)),vs=all.map(function(p){return p.v}),mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs),pad=(mx-mn)*.15||mx*.1||.1,lo=Math.max(0,mn-pad),hi=mx+pad;
   function X(d){return all.length===1?173:40+diff(d,d0)/sp*266}function Y(v){return 140-(v-lo)/(hi-lo)*118}
-  var g="";[lo,(lo+hi)/2,hi].forEach(function(v){g+='<line x1="40" x2="306" y1="'+Y(v).toFixed(1)+'" y2="'+Y(v).toFixed(1)+'" stroke="var(--line)"/><text x="36" y="'+(Y(v)+3).toFixed(1)+'" text-anchor="end" font-size="9" fill="var(--mut)">'+v.toFixed(2)+"</text>"});
-  g+='<text x="40" y="156" font-size="9" fill="var(--mut)">'+d0.slice(5)+"</text>"+(d1!==d0?'<text x="306" y="156" text-anchor="end" font-size="9" fill="var(--mut)">'+d1.slice(5)+"</text>":"");
+  var g="";[lo,(lo+hi)/2,hi].forEach(function(v){g+='<line x1="40" x2="306" y1="'+Y(v).toFixed(1)+'" y2="'+Y(v).toFixed(1)+'" stroke="var(--line)"/><text x="36" y="'+(Y(v)+3).toFixed(1)+'" text-anchor="end" font-size="11" fill="var(--mut)">'+v.toFixed(2)+"</text>"});
+  g+='<text x="40" y="156" font-size="11" fill="var(--mut)">'+d0.slice(5)+"</text>"+(d1!==d0?'<text x="306" y="156" text-anchor="end" font-size="11" fill="var(--mut)">'+d1.slice(5)+"</text>":"");
   ser.forEach(function(S){if(!S.pts.length)return;g+='<polyline fill="none" stroke="'+S.col+'" stroke-width="2" points="'+S.pts.map(function(p){return X(p.d).toFixed(1)+","+Y(p.v).toFixed(1)}).join(" ")+'"/>'+S.pts.map(function(p){return'<circle cx="'+X(p.d).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="2.6" fill="'+S.col+'"/>'}).join("")});
   return'<svg viewBox="0 0 320 162" width="100%" role="img" aria-label="'+label+'">'+g+"</svg>"}
 function profileCharts(){var A=relSeries("Squat"),B=relSeries("Bench"),R=balSeries();
