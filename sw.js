@@ -1,8 +1,8 @@
 // Mindful Fit offline helper.
 // Online: always checks for the newest version of the app.
 // Offline: opens the copy saved on your phone.
-// If you change the app later, change the number in CACHE (v15 -> v16).
-var CACHE = "mindful-fit-v16";
+// If you change the app later, change the number in CACHE (v16 -> v17).
+var CACHE = "mindful-fit-v17";
 var FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
