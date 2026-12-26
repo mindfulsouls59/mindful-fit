@@ -66,10 +66,10 @@ details summary{min-height:44px;display:flex;align-items:center;color:var(--acc)
 var TABS=[["today","Today"],["log","Log"],["checkin","Check-in"],["progress","Progress"],["more","More"]];
 function ic(p){return'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+"</svg>"}
 var ICON={today:ic('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),log:ic('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'),checkin:ic('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>'),progress:ic('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),more:ic('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>')};
-function blankD(){return{sets:[],cardio:[],sessions:[],checkins:{},bw:"50",settings:{progressNote:true}}}
+function blankD(){return{sets:[],cardio:[],sessions:[],checkins:{},rest:[],bw:"50",settings:{progressNote:true}}}
 function freshU(){return{tab:"today",rd:3,type:"Upper",f:{},acts:[],col:"Green",msg:""}}
 var D=blankD(),U=freshU(),PROF=loadProfiles();
-function fixD(){var s=D.settings;D.settings=Object.assign({progressNote:true},s&&typeof s==="object"&&!Array.isArray(s)?s:{});D.settings.progressNote=D.settings.progressNote!==false}
+function fixD(){var s=D.settings;D.settings=Object.assign({progressNote:true},s&&typeof s==="object"&&!Array.isArray(s)?s:{});D.settings.progressNote=D.settings.progressNote!==false;if(!Array.isArray(D.rest))D.rest=[];D.rest=D.rest.filter(function(r){return r&&typeof r.d==="string"&&(r.t==="rest"||r.t==="floor")})}
 /* Profiles: "Default" keeps the original storage key, so existing data is never moved */
 function profKey(n){return n==="Default"?"mindfulfit_v1":"mindfulfit_v1__p__"+n}
 function loadProfiles(){var p={cur:"Default",list:[]};try{var r=JSON.parse(localStorage.getItem("mindfulfit_profiles")||"null");if(r&&typeof r.cur==="string"&&Array.isArray(r.list)){p.list=r.list.filter(function(x){return typeof x==="string"});p.cur=(r.cur==="Default"||p.list.indexOf(r.cur)>-1)?r.cur:"Default"}}catch(e){}return p}
@@ -158,7 +158,7 @@ function recent(){var all=D.sets.slice(-4).map(function(s){return{d:s.d,t:s.lift
   all.sort(function(a,b){return a.d<b.d?-1:1});return all.slice(-5).map(function(r){return'<div class="row"><span>'+esc(r.t)+"</span><span>"+r.d.slice(5)+"</span></div>"}).join("")}
 function view(){var h="";
   if(U.tab==="today"){var ci=D.checkins[today()];if(ci&&!U.rdSet){U.rd=ci.rd;U.rdSet=1}
-    h='<div class="eyebrow">TODAY</div><h1>'+greet()+'</h1>'+readyCard()+streakHTML()+planHTML(U.rd)}
+    h='<div class="eyebrow">TODAY</div><h1>'+greet()+'</h1>'+readyCard()+floorCard()+streakHTML()+restCard()+planHTML(U.rd)}
   if(U.tab==="log"){var c=U.type==="Cardio";
     h='<h1>Log</h1><p class="sub">Session type</p>'+chips("type",Object.keys(LABEL).map(function(k){return[k,LABEL[k]]}),U.type)+inp("d","Date","date")+
     (c?"<label>Activity</label><input data-k=\"act\" list=\"cl\" value=\""+esc(U.act||"Jog")+"\"><datalist id=\"cl\">"+CARDIO.map(function(a){return"<option value=\""+a+"\">"}).join("")+"</datalist>"+'<div class="g2"><div>'+inp("min","Minutes","number",'inputmode="decimal"')+"</div><div>"+inp("km","Distance (km, optional)","number",'inputmode="decimal"')+"</div></div>"+inp("crpe","RPE 1-10 (optional)","number",'inputmode="decimal"')
@@ -175,6 +175,8 @@ document.addEventListener("change",function(e){if(e.target.getAttribute&&e.targe
 document.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b)return;var a=b.getAttribute("data-a"),v=b.getAttribute("data-v");U.msg="";U.pm="";
   if(a==="tab"){U.tab=v}
   else if(a==="rd"){U.rd=+v;U.rdSet=1}
+  else if(a==="mark"){if(!D.rest.some(function(r){return r.d===today()&&r.t===v}))D.rest.push({d:today(),t:v});save()}
+  else if(a==="unmark"){D.rest=D.rest.filter(function(r){return!(r.d===today()&&r.t===v)});save()}
   else if(a==="type"){U.type=v}
   else if(a==="sq"){U.sq=+v}
   else if(a==="col"){U.col=v}
@@ -234,11 +236,19 @@ function progressHTML(){var h='<div class="eyebrow">PROGRESS</div><h1>Your stren
   var wk=["Upper","Lower","Full","Cardio"].map(function(x){return LABEL[x]+" "+D.sessions.filter(function(s){return s.t===x&&s.d>=mo}).length+"/"+TARGET[x]}).join(", "),
   m4=D.sessions.filter(function(s){var d=diff(t,s.d);return d>=0&&d<28}).length,st=D.sets.filter(function(s){var d=diff(t,s.d);return d>=0&&d<28}).length;
   return h+'<div class="card"><h2>Training summary</h2><div class="msg">'+esc(L+"This week: "+wk+"\nLast 4 weeks: "+m4+" sessions ("+(m4/4).toFixed(1)+" per week), "+st+" sets logged")+'</div><p class="small">Estimated 1RM uses sets logged with an RPE (1 to 10 reps). It is a training guide, not a test of your max.</p></div>'}
-function streakDays(t){t=t||today();var a={};D.sets.forEach(function(s){a[s.d]=1});D.sessions.forEach(function(s){a[s.d]=1});D.cardio.forEach(function(c){a[c.d]=1});Object.keys(D.checkins).forEach(function(k){a[k]=1});var n=0,d=a[t]?t:addDays(t,-1);while(a[d]){n++;d=addDays(d,-1)}return n}
+function streakDays(t){t=t||today();var a={};D.sets.forEach(function(s){a[s.d]=1});D.sessions.forEach(function(s){a[s.d]=1});D.cardio.forEach(function(c){a[c.d]=1});Object.keys(D.checkins).forEach(function(k){a[k]=1});D.rest.forEach(function(r){a[r.d]=1});var n=0,d=a[t]?t:addDays(t,-1);while(a[d]){n++;d=addDays(d,-1)}return n}
 function streakHTML(){var n=streakDays(),C=163.36,arc=(Math.min(n,7)/7*C).toFixed(1),title=n===0?"Today is a fresh start":n===1?"1 day in a row":n+"-day streak";
-  return'<div class="card streak"><svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="'+n+(n===1?" day":" days")+' in a row"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--acc)" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+arc+" "+C+'" transform="rotate(-90 32 32)"/><text x="32" y="38" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="20" font-weight="700" fill="var(--text)">'+n+'</text></svg><div><div class="sttl">'+title+'</div><div class="small">Showing up counts. A saved check-in counts too.</div></div></div>'}
+  return'<div class="card streak"><svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="'+n+(n===1?" day":" days")+' in a row"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--acc)" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+arc+" "+C+'" transform="rotate(-90 32 32)"/><text x="32" y="38" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="20" font-weight="700" fill="var(--text)">'+n+'</text></svg><div><div class="sttl">'+title+'</div><div class="small">Showing up counts. A check-in, a rest day or a floor day counts too.</div></div></div>'}
 function tilesHTML(cur){var T=[["Green","Steady","g"],["Orange","Mixed","o"],["Red","Heavy","r"]];
   return'<div class="tiles">'+T.map(function(t){var on=cur===t[0];return'<button class="tile '+t[2]+(on?" on":"")+'" data-a="col" data-v="'+t[0]+'" aria-pressed="'+(on?"true":"false")+'">'+(on?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'<span style="height:18px"></span>')+'<span class="tn">'+t[0]+'</span><span class="td">'+t[1]+"</span></button>"}).join("")+"</div>"}
+function calmMarked(t){return D.rest.some(function(r){return r.d===today()&&r.t===t})}
+function trainedToday(){var t=today();return D.sets.some(function(s){return s.d===t})||D.sessions.some(function(s){return s.d===t})||D.cardio.some(function(c){return c.d===t})}
+function restCard(){if(calmMarked("rest"))return'<div class="card"><h2>Rest day</h2><div class="msg">Rest day marked. Rest is part of the practice.</div><button class="btn alt" data-a="unmark" data-v="rest">Undo</button></div>';
+  if(trainedToday())return"";
+  return'<div class="card"><h2>Rest day</h2><p class="sub">Rest is part of the practice. A marked rest day counts toward your streak.</p><button class="btn alt" data-a="mark" data-v="rest">Mark today as a rest day</button></div>'}
+function floorCard(){if(!(U.rd===1||U.rd===2))return"";
+  if(calmMarked("floor"))return'<div class="card"><h2>Your floor version</h2><div class="msg">Counted. Showing up counts.</div><button class="btn alt" data-a="unmark" data-v="floor">Undo</button></div>';
+  return'<div class="card"><h2>Your floor version</h2><p class="sub">Sit comfortably or lie flat on your mat, and gently:</p><p style="margin:4px 0">1. Take 3 slow box breaths.<br>2. Do a one-minute stretch in a favourite pose.</p><details><summary>Show steps</summary><p class="sub"><b>Box breathing:</b> inhale for 4 seconds, hold for 4, exhale for 4, hold for 4. If the holds feel tense, just breathe slowly.</p><p class="sub"><b>Stretch:</b> any favourite pose or movement, such as Sun Salutations, Chair Pose or Cossack Squats. On a really heavy day, the gentlest one is enough.</p></details><button class="btn" data-a="mark" data-v="floor">I did my floor version</button></div>'}
 function greet(){var h=new Date().getHours();return h<12?"Good morning":h<18?"Good afternoon":"Good evening"}
 function readyCard(){return'<div class="card"><h2>How ready do you feel?</h2><p class="sub">Overall readiness: body and mind</p>'+chips("rd",[1,2,3,4,5].map(function(n){return[n,n]}),U.rd)+'<div class="ends"><span>Low</span><span>High</span></div></div>'}
 function weekCard(r){return'<div class="card"><h2>This week</h2>'+Object.keys(TARGET).map(function(k){var d=r.done[k]||0,pc=Math.min(100,Math.round(d/TARGET[k]*100));return'<div class="wkrow"><span>'+LABEL[k]+'</span><span>'+d+"/"+TARGET[k]+'</span></div><div class="track"><div class="fill" style="width:'+pc+'%"></div></div>'}).join("")+"</div>"}
