@@ -1,9 +1,11 @@
 // Mindful Fit offline helper.
 // Online: always checks for the newest version of the app.
 // Offline: opens the copy saved on your phone.
-// If you change the app later, change the number in CACHE (v16 -> v17).
-var CACHE = "mindful-fit-v17";
-var FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+// If you change the app later, change the number in CACHE (v17 -> v18).
+var CACHE = "mindful-fit-v18";
+var FILES = ["./", "./index.html", "./manifest.webmanifest"];
+// Icons are saved too, but a missing icon never blocks an app update.
+var OPTIONAL = ["./icon-b-192.png", "./icon-b-512.png", "./icon-b-maskable-512.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
     return Promise.all(FILES.map(function (u) {
@@ -11,7 +13,9 @@ self.addEventListener("install", function (e) {
         if (!r.ok) throw new Error("bad response");
         return c.put(u, r);
       });
-    }));
+    }).concat(OPTIONAL.map(function (u) {
+      return fetch(u, { cache: "reload" }).then(function (r) { if (r.ok) return c.put(u, r); }).catch(function () {});
+    })));
   }));
   self.skipWaiting();
 });
