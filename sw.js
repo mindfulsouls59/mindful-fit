@@ -1,8 +1,8 @@
 // Mindful Fit offline helper.
 // Online: always checks for the newest version of the app.
 // Offline: opens the copy saved on your phone.
-// If you change the app later, change the number in CACHE (v17 -> v18).
-var CACHE = "mindful-fit-v18";
+// If you change the app later, change the number in CACHE (v18 -> v19).
+var CACHE = "mindful-fit-v19";
 var FILES = ["./", "./index.html", "./manifest.webmanifest"];
 // Icons are saved too, but a missing icon never blocks an app update.
 var OPTIONAL = ["./icon-b-192.png", "./icon-b-512.png", "./icon-b-maskable-512.png"];
